@@ -161,24 +161,23 @@ async def read_all(
     user_id: UUID4,
     query: QueryIn,
 ):
-    result = await db.scalars(
-        select(
-            UserBook,
-        )
+    stmt = (
+        select(UserBook)
         .join(UserBook.book)
-        .options(
-            selectinload(UserBook.book),
-        )
-        .where(
-            UserBook.user_id == user_id,
+        .options(selectinload(UserBook.book))
+        .where(UserBook.user_id == user_id)
+    )
+    if query.search:
+        stmt = stmt.where(
             or_(
                 Book.title.ilike(f"%{query.search}%"),
                 Book.author.ilike(f"%{query.search}%"),
             ),
         )
-        .limit(query.limit)
-        .offset(query.offset)
-    )
+
+    stmt = stmt.limit(query.limit).offset(query.offset)
+
+    result = await db.scalars(stmt)
     books = [
         BookOut(
             id=user_book.book_id,
