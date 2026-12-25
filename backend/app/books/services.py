@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.books.schema import BookIn, BookInfo, BookOut, QueryIn
-from app.core.types import ReadingStatus
+from app.core.types import Status
 from app.models.books import Book
 from app.models.users import UserBook
 
@@ -53,7 +53,7 @@ async def create(
         user_book = UserBook(
             book_id=book.id,
             user_id=user_id,
-            reading_status=book_info.reading_status,
+            status=book_info.status,
         )
         db.add(user_book)
         await db.flush()
@@ -61,7 +61,7 @@ async def create(
     return BookOut(
         id=user_book.id,
         book=BookInfo.model_validate(book),
-        reading_status=user_book.reading_status,
+        status=user_book.status,
         added_at=user_book.added_at,
     )
 
@@ -89,7 +89,7 @@ async def read(
     return BookOut(
         id=user_book.id,
         book=BookInfo.model_validate(user_book.book),
-        reading_status=user_book.reading_status,
+        status=user_book.status,
         added_at=user_book.added_at,
     )
 
@@ -98,7 +98,7 @@ async def update(
     db: AsyncSession,
     user_id: UUID4,
     book_id: UUID4,
-    new_reading_status: ReadingStatus,
+    new_status: Status,
 ):
     async with db.begin():
         user_book = await db.scalar(
@@ -116,12 +116,12 @@ async def update(
         )
         if user_book is None:
             raise NotFoundExepction
-        user_book.reading_status = new_reading_status
+        user_book.status = new_status
     await db.refresh(user_book)
     return BookOut(
         id=user_book.book_id,
         book=BookInfo.model_validate(user_book.book),
-        reading_status=user_book.reading_status,
+        status=user_book.status,
         added_at=user_book.added_at,
     )
 
@@ -151,7 +151,7 @@ async def delete(
     return BookOut(
         id=user_book.book_id,
         book=BookInfo.model_validate(user_book.book),
-        reading_status=user_book.reading_status,
+        status=user_book.status,
         added_at=user_book.added_at,
     )
 
@@ -182,7 +182,7 @@ async def read_all(
         BookOut(
             id=user_book.book_id,
             book=BookInfo.model_validate(user_book.book),
-            reading_status=user_book.reading_status,
+            status=user_book.status,
             added_at=user_book.added_at,
         )
         for user_book in result

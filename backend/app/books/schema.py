@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import UUID4, BaseModel, ConfigDict
 
-from app.core.types import ReadingStatus
+from app.core.types import Status
 
 
 class BookInfo(BaseModel):
@@ -16,7 +16,7 @@ class BookInfo(BaseModel):
 class BookIn(BaseModel):
     title: str
     author: str
-    reading_status: ReadingStatus
+    status: Status
 
 
 class BookOut(BaseModel):
@@ -24,7 +24,7 @@ class BookOut(BaseModel):
 
     id: UUID4
     book: BookInfo
-    reading_status: ReadingStatus
+    status: Status
     added_at: datetime
 
 

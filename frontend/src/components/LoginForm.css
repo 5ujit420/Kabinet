@@ -1,0 +1,17 @@
+form {
+    display: flex;
+    flex-direction: column;
+    width: 200px;
+    height: 100px;
+    align-items: center;
+    padding: 10px;
+    margin: 30px;
+    border: 1px solid white;
+    border-radius: 10px;
+}
+
+input {
+    height: 20px;
+    padding: 2px;
+    margin: 5px;
+}

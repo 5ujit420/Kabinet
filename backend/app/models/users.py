@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
+from sqlalchemy import CheckConstraint, UniqueConstraint
 
 from sqlalchemy import DateTime
 from sqlalchemy import Enum as SQLAlchemyEnum
@@ -7,7 +8,7 @@ from sqlalchemy import ForeignKey, String, UniqueConstraint, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
-from app.core.types import ReadingStatus
+from app.core.types import Status
 
 
 class UserBook(Base):
@@ -18,6 +19,10 @@ class UserBook(Base):
             "user_id",
             "book_id",
             name="uq_user_books_user_id_book_id",
+        ),
+        CheckConstraint(
+            "status IN ('COMPLETED', 'READING', 'WISHLIST', 'DROPPED')",
+            name="ck_user_books_status",
         ),
     )
 
@@ -32,14 +37,14 @@ class UserBook(Base):
     user_id: Mapped[UUID] = mapped_column(
         ForeignKey("users.id"),
     )
-    reading_status: Mapped[ReadingStatus] = mapped_column(
+    status: Mapped[Status] = mapped_column(
         SQLAlchemyEnum(
-            ReadingStatus,
-            name="reading_status_enum",
+            Status,
+            name="status_enum",
             native_enum=False,
-            create_constraint=True,
+            create_constraint=False,
         ),
-        default=ReadingStatus.WANT_TO_READ,
+        default=Status.WISHLIST,
         nullable=False,
     )
     added_at: Mapped[datetime] = mapped_column(
@@ -58,7 +63,7 @@ class UserBook(Base):
         return (
             f"UserBook(user_id={self.user_id!r}, "
             f"book_id={self.book_id!r}, "
-            f"reading_status={self.reading_status!r}, "
+            f"status={self.status!r}, "
             f"added_at={self.added_at!r})"
         )
 

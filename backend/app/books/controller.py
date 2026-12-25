@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, status
 
 from app.core.db import DBSession
 from app.core.rate_limiter import limiter
-from app.core.types import ReadingStatus
+from app.core.types import Status
 from app.users.services import CurrentUser
 
 from .schema import BookIn, BookOut, QueryIn
@@ -80,10 +80,10 @@ async def update_book(
     db: DBSession,
     user: CurrentUser,
     book_id: UUID,
-    new_reading_status: ReadingStatus,
+    new_status: Status,
 ):
     try:
-        book = await update(db, user, book_id, new_reading_status)
+        book = await update(db, user, book_id, new_status)
     except NotFoundExepction:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

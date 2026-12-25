@@ -18,6 +18,14 @@ router = APIRouter(
     tags=["users"],
 )
 
+@router.get(
+    "/test",
+    status_code=status.HTTP_200_OK,
+)
+async def test(
+    request: Request,
+):
+    return { "message": "Success" }
 
 @router.post(
     "/register",
