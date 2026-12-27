@@ -1,5 +1,6 @@
 import { logout } from "./authApi";
 
+// Shared authenticated HTTP client for application API requests.
 const API_URL = import.meta.env.VITE_API_URL;
 
 export async function apiRequest(endpoint, options = {}) {
@@ -17,11 +18,13 @@ export async function apiRequest(endpoint, options = {}) {
   });
 
   if (response.status === 401) {
+    // Clear an expired session before returning the error to the caller.
     logout();
     throw new Error("Session expired. Please log in again.");
   }
 
   if (!response.ok) {
+    // API validation errors may be either a message or a list of field errors.
     const errorData = await response.json().catch(() => null);
     let errorMessage = `HTTP error! status: ${response.status}`;
 

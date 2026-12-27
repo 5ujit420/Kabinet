@@ -1,0 +1,281 @@
+.book-cover-card {
+  /* Dimensions */
+  --book-width: 180px;
+  --book-height: 250px;
+
+  /* Animation */
+  --animation-duration: 750ms;
+  --animation-easing: cubic-bezier(0.22, 0.75, 0.25, 1);
+
+  position: relative;
+  isolation: isolate;
+
+  display: block;
+  justify-self: center;
+
+  box-sizing: border-box;
+  width: var(--book-width);
+  height: var(--book-height);
+
+  margin: 0;
+  padding: 0;
+
+  overflow: visible;
+  border: none;
+  border-radius: 4px 8px 8px 4px;
+
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+
+  perspective: 1200px;
+  transform-style: preserve-3d;
+
+  --book-cover-color: #75472d;
+  --book-inside-color: #513723;
+  --book-back-color: #493020;
+
+  transition:
+    transform 200ms ease,
+    filter 200ms ease;
+}
+
+.book-cover-card:nth-child(4n + 1) {
+  --book-cover-color: #75472d;
+  --book-inside-color: #513723;
+  --book-back-color: #493020;
+}
+
+.book-cover-card:nth-child(4n + 2) {
+  --book-cover-color: #68413c;
+  --book-inside-color: #482d2b;
+  --book-back-color: #3e2926;
+}
+
+.book-cover-card:nth-child(4n + 3) {
+  --book-cover-color: #4b5943;
+  --book-inside-color: #333d2e;
+  --book-back-color: #2b3428;
+}
+
+.book-cover-card:nth-child(4n) {
+  --book-cover-color: #3d5260;
+  --book-inside-color: #293943;
+  --book-back-color: #24323a;
+}
+
+/* =================================
+   BACK COVER
+================================= */
+
+.book-cover-card-back {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+
+  border-radius: 4px 8px 8px 4px;
+
+  background: var(--book-back-color);
+
+  box-shadow:
+    2px 4px 8px rgb(0 0 0 / 20%);
+}
+
+/* =================================
+   CLOSED BOOK PAGES
+================================= */
+
+.book-cover-card-pages {
+  position: absolute;
+  z-index: 1;
+
+  top: 4px;
+  right: 3px;
+  bottom: 4px;
+  left: 5px;
+
+  border-radius: 2px 5px 5px 2px;
+
+  background: repeating-linear-gradient(
+    to bottom,
+    #f5eddd 0px,
+    #f5eddd 2px,
+    #ded4c1 3px,
+    #f5eddd 4px
+  );
+
+  box-shadow:
+    1px 0 2px rgb(0 0 0 / 15%);
+}
+
+/* =================================
+   FRONT COVER
+================================= */
+
+.book-cover-card-cover {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+
+  border-radius: 4px 8px 8px 4px;
+
+  background:
+    linear-gradient(
+      110deg,
+      rgb(255 255 255 / 8%),
+      transparent 42%,
+      rgb(0 0 0 / 8%)
+    ),
+    var(--book-cover-color);
+
+  box-shadow:
+    3px 4px 8px rgb(0 0 0 / 25%);
+
+  transform-origin: left center;
+  transform-style: preserve-3d;
+
+  transition:
+    transform var(--animation-duration) var(--animation-easing);
+}
+
+.book-cover-card-cover::after {
+  position: absolute;
+  inset: 12px 9px;
+
+  border: 1px solid rgb(226 198 135 / 38%);
+  border-radius: 3px 6px 6px 3px;
+
+  content: "";
+  pointer-events: none;
+
+  backface-visibility: hidden;
+}
+
+/* Inside of the front cover */
+
+.book-cover-card-inner {
+  position: absolute;
+  inset: 0;
+
+  border-radius: inherit;
+
+  background: var(--book-inside-color);
+
+  transform: rotateY(180deg);
+
+  backface-visibility: hidden;
+}
+
+/* Front cover content */
+
+.book-cover-card-content {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+
+  padding: 20px;
+
+  color: #f5eddd;
+  text-align: center;
+
+  backface-visibility: hidden;
+}
+
+.book-cover-card-title {
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.book-cover-card-author {
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 12px;
+
+  font-size: 12px;
+}
+
+/* Book spine */
+
+.book-cover-card-spine {
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  width: 12px;
+
+  background: linear-gradient(90deg, rgb(0 0 0 / 32%), rgb(0 0 0 / 8%));
+}
+
+.book-cover-card-spine::after {
+  position: absolute;
+  top: 12px;
+  right: 1px;
+  bottom: 12px;
+
+  width: 1px;
+
+  background: rgb(226 198 135 / 65%);
+
+  content: "";
+}
+
+/* =================================
+   OPEN STATE
+================================= */
+
+.book-cover-card.is-open {
+  z-index: 10;
+}
+
+/* Rotate front cover */
+
+.book-cover-card.is-open .book-cover-card-cover {
+  transform: rotateY(-155deg);
+}
+
+/* =================================
+   HOVER AND FOCUS
+================================= */
+
+.book-cover-card:hover {
+  transform: translateY(-4px);
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 32%));
+}
+
+.book-cover-card:focus-visible {
+  outline: 3px solid var(--accent, #b58b63);
+  outline-offset: 5px;
+}
+
+/* =================================
+   REDUCED MOTION
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .book-cover-card,
+  .book-cover-card-cover {
+    transition-duration: 0.01ms;
+    transition-delay: 0ms;
+  }
+}

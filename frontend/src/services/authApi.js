@@ -1,5 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
+// Handles registration, sign-in, and local token cleanup.
 export async function register(creds) {
   try {
     const res = await fetch(`${API_URL}/users/register`, {
@@ -36,6 +37,7 @@ export async function register(creds) {
 
 export async function login(creds) {
   try {
+    // The login endpoint expects URL-encoded credentials.
     const formData = new URLSearchParams();
     formData.append("username", creds.username);
     formData.append("password", creds.password);

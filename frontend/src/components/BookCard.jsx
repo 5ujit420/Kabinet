@@ -1,61 +1,73 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef } from "react";
+import "./BookCoverCard.css";
 
-export function BookCard({
-  id,
-  title,
-  author,
-  status,
-  onDelete,
-  onStatusChange,
-}) {
-  const cardStyle = {
-    display: "flex",
-    flexDirection: "column",
-    border: "2px solid white",
-    padding: "15px",
-    margin: "20px",
-    textAlign: "left",
-  };
+const MIN_CARD_TEXT_FONT_SIZE = 8;
 
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
-
-  async function handleRemove() {
-    setIsDeleting(true);
-    try {
-      await onDelete(id);
-    } finally {
-      setIsDeleting(false);
-    }
+function fitCardText(element) {
+  if (!element) {
+    return;
   }
 
-  async function handleStatusChange(e) {
-    setIsUpdating(true);
-    try {
-      await onStatusChange(id, e.target.value);
-    } finally {
-      setIsUpdating(false);
-    }
+  element.style.fontSize = "";
+  element.style.overflowWrap = "";
+
+  const defaultFontSize = Number.parseFloat(
+    window.getComputedStyle(element).fontSize,
+  );
+  let fontSize = defaultFontSize;
+
+  while (
+    element.scrollWidth > element.clientWidth &&
+    fontSize > MIN_CARD_TEXT_FONT_SIZE
+  ) {
+    fontSize = Math.max(MIN_CARD_TEXT_FONT_SIZE, fontSize - 1);
+    element.style.fontSize = `${fontSize}px`;
   }
+
+  if (element.scrollWidth > element.clientWidth) {
+    element.style.overflowWrap = "anywhere";
+  }
+}
+
+export function BookCoverCard({ title, author, isOpen, onToggle }) {
+  const titleRef = useRef(null);
+  const authorRef = useRef(null);
+
+  useLayoutEffect(() => {
+    fitCardText(titleRef.current);
+    fitCardText(authorRef.current);
+  }, [title, author]);
 
   return (
-    <article className="book-card" style={cardStyle}>
-      <h2>{title}</h2>
-      <h5>{author}</h5>
-      <select
-        name="status"
-        onChange={handleStatusChange}
-        value={status}
-        disabled={isUpdating}
-      >
-        <option value="READING">Reading</option>
-        <option value="WISHLIST">Wishlist</option>
-        <option value="COMPLETED">Completed</option>
-        <option value="DROPPED">Dropped</option>
-      </select>
-      <button onClick={handleRemove} disabled={isDeleting}>
-        {isDeleting ? "Removing..." : "Remove"}
-      </button>
-    </article>
+    <button
+      className={`book-cover-card ${isOpen ? "is-open" : ""}`}
+      type="button"
+      aria-label={`${isOpen ? "Close" : "Open"} ${title}`}
+      aria-expanded={isOpen}
+      onClick={onToggle}
+    >
+      {/* Back cover */}
+      <span className="book-cover-card-back" aria-hidden="true" />
+
+      {/* Closed book page block */}
+      <span className="book-cover-card-pages" aria-hidden="true" />
+
+      {/* Front cover */}
+      <span className="book-cover-card-cover">
+        <span className="book-cover-card-inner" aria-hidden="true" />
+
+        <span className="book-cover-card-spine" aria-hidden="true" />
+
+        <span className="book-cover-card-content">
+          <span className="book-cover-card-title" ref={titleRef}>
+            {title}
+          </span>
+
+          <span className="book-cover-card-author" ref={authorRef}>
+            {author}
+          </span>
+        </span>
+      </span>
+    </button>
   );
 }

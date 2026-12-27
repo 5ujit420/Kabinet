@@ -4,6 +4,7 @@ import { LoginForm } from "./components/LoginForm";
 import { RegisterForm } from "./components/RegisterForm";
 import { Home } from "./pages/Home";
 
+// Map each public URL to its page; unknown paths return to login.
 function App() {
   return (
     <Routes>

@@ -1,5 +1,6 @@
 import { apiRequest } from "./apiClient";
 
+// Book create, read, update, and delete requests.
 export async function create(newBook) {
   return await apiRequest("/books", {
     method: "POST",
@@ -8,6 +9,7 @@ export async function create(newBook) {
 }
 
 export async function read() {
+  // Flatten the API's nested book object for the shelf components.
   return (await apiRequest("/books")).map((entry) => ({
     id: entry.id,
     title: entry.book.title,
@@ -17,11 +19,12 @@ export async function read() {
 }
 
 export async function updateBook(id, status) {
-  console.log("test");
-  return await apiRequest(`/books/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify({ id, status }),
-  });
+  return await apiRequest(
+    `/books/${id}?new_status=${encodeURIComponent(status)}`,
+    {
+      method: "PATCH",
+    },
+  );
 }
 
 export async function deleteBook(id) {
