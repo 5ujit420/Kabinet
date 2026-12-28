@@ -29,7 +29,17 @@ function fitCardText(element) {
   }
 }
 
-export function BookCoverCard({ title, author, isOpen, onToggle }) {
+export function BookCoverCard({
+  id,
+  title,
+  author,
+  status,
+  statusOptions,
+  isOpen,
+  isUpdatingStatus,
+  onStatusChange,
+  onToggle,
+}) {
   const titleRef = useRef(null);
   const authorRef = useRef(null);
 
@@ -39,21 +49,41 @@ export function BookCoverCard({ title, author, isOpen, onToggle }) {
   }, [title, author]);
 
   return (
-    <button
-      className={`book-cover-card ${isOpen ? "is-open" : ""}`}
-      type="button"
-      aria-label={`${isOpen ? "Close" : "Open"} ${title}`}
-      aria-expanded={isOpen}
-      onClick={onToggle}
-    >
+    <div className={`book-cover-card ${isOpen ? "is-open" : ""}`}>
       {/* Back cover */}
       <span className="book-cover-card-back" aria-hidden="true" />
 
-      {/* Closed book page block */}
-      <span className="book-cover-card-pages" aria-hidden="true" />
+      {/* Page block and its status controls */}
+      <div className="book-cover-card-pages">
+        <fieldset
+          className="book-cover-card-status"
+          disabled={!isOpen || isUpdatingStatus}
+          aria-hidden={!isOpen}
+        >
+          <legend>Reading status</legend>
+          {statusOptions.map((option) => (
+            <label className="book-status-option" key={option.value}>
+              <input
+                type="radio"
+                name={`book-status-${id}`}
+                value={option.value}
+                checked={status === option.value}
+                onChange={() => onStatusChange(option.value)}
+              />
+              <span>{option.label}</span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
 
       {/* Front cover */}
-      <span className="book-cover-card-cover">
+      <button
+        className="book-cover-card-cover"
+        type="button"
+        aria-label={`${isOpen ? "Close" : "Open"} ${title}`}
+        aria-expanded={isOpen}
+        onClick={onToggle}
+      >
         <span className="book-cover-card-inner" aria-hidden="true" />
 
         <span className="book-cover-card-spine" aria-hidden="true" />
@@ -67,7 +97,7 @@ export function BookCoverCard({ title, author, isOpen, onToggle }) {
             {author}
           </span>
         </span>
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }

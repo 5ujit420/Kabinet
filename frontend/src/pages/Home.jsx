@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BookCoverCard } from "../components/BookCard";
 import { AddBookForm } from "../components/AddBookForm";
 import { logout } from "../services/authApi";
-import { read } from "../services/crudApi";
+import { read, updateBook } from "../services/crudApi";
 import "./Home.css";
 
 const BOOK_STATUS_FILTERS = [
@@ -12,6 +12,9 @@ const BOOK_STATUS_FILTERS = [
   { value: "COMPLETED", label: "Completed" },
   { value: "DROPPED", label: "Dropped" },
 ];
+const BOOK_STATUS_OPTIONS = BOOK_STATUS_FILTERS.filter(
+  (filter) => filter.value !== "ALL",
+);
 
 export function Home() {
   const [books, setBooks] = useState([]);
@@ -19,6 +22,7 @@ export function Home() {
   const [isAddBookFormOpen, setIsAddBookFormOpen] = useState(false);
   const [openBookId, setOpenBookId] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState("ALL");
+  const [isUpdatingBookStatus, setIsUpdatingBookStatus] = useState(false);
 
   useEffect(() => {
     read()
@@ -35,6 +39,24 @@ export function Home() {
     setOpenBookId((currentBookId) =>
       currentBookId === bookId ? null : bookId,
     );
+  }
+
+  async function handleBookStatusChange(bookId, status) {
+    setIsUpdatingBookStatus(true);
+    setError("");
+
+    try {
+      await updateBook(bookId, status);
+      setBooks((currentBooks) =>
+        currentBooks.map((book) =>
+          book.id === bookId ? { ...book, status } : book,
+        ),
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsUpdatingBookStatus(false);
+    }
   }
 
   const statusCounts = {
@@ -130,9 +152,16 @@ export function Home() {
             {filteredBooks.map((book) => (
               <BookCoverCard
                 key={book.id}
+                id={book.id}
                 title={book.title}
                 author={book.author}
+                status={book.status}
+                statusOptions={BOOK_STATUS_OPTIONS}
                 isOpen={openBookId === book.id}
+                isUpdatingStatus={isUpdatingBookStatus}
+                onStatusChange={(status) =>
+                  handleBookStatusChange(book.id, status)
+                }
                 onToggle={() => handleBookToggle(book.id)}
               />
             ))}

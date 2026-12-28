@@ -1,22 +1,21 @@
 .book-cover-card {
-  /* Dimensions */
   --book-width: 180px;
   --book-height: 250px;
-
-  /* Animation */
-  --animation-duration: 750ms;
-  --animation-easing: cubic-bezier(0.22, 0.75, 0.25, 1);
+  --book-cover-color: #75472d;
+  --book-inside-color: #513723;
+  --book-back-color: #493020;
 
   position: relative;
   isolation: isolate;
-
-  display: block;
   justify-self: center;
-
-  box-sizing: border-box;
+  display: block;
   width: var(--book-width);
   height: var(--book-height);
 
+  --animation-duration: 750ms;
+  --animation-easing: cubic-bezier(0.22, 0.75, 0.25, 1);
+
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 
@@ -29,14 +28,8 @@
   font: inherit;
   text-align: left;
 
-  cursor: pointer;
-
   perspective: 1200px;
   transform-style: preserve-3d;
-
-  --book-cover-color: #75472d;
-  --book-inside-color: #513723;
-  --book-back-color: #493020;
 
   transition:
     transform 200ms ease,
@@ -119,6 +112,11 @@
   position: absolute;
   z-index: 3;
   inset: 0;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
 
   border-radius: 4px 8px 8px 4px;
 
@@ -133,6 +131,10 @@
 
   box-shadow:
     3px 4px 8px rgb(0 0 0 / 25%);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 
   transform-origin: left center;
   transform-style: preserve-3d;
@@ -248,6 +250,78 @@
   z-index: 10;
 }
 
+.book-cover-card-status {
+  position: absolute;
+  inset: 14px 8px 14px 15px;
+
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  color: #493b2c;
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.book-cover-card-status legend {
+  margin-bottom: 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.book-status-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.1rem 0;
+
+  cursor: pointer;
+  font: inherit;
+}
+
+.book-status-option input {
+  display: grid;
+  flex: 0 0 0.9rem;
+  place-content: center;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: 0;
+  appearance: none;
+  border: 1px solid #725d46;
+  border-radius: 2px;
+  background: rgb(73 59 44 / 5%);
+  color: #493b2c;
+  cursor: pointer;
+}
+
+.book-status-option input::before {
+  width: 0.42rem;
+  height: 0.24rem;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  content: "";
+  transform: rotate(-45deg) scale(0);
+}
+
+.book-status-option input:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+.book-status-option input:focus-visible {
+  outline: 2px solid #725d46;
+  outline-offset: 2px;
+}
+
+.book-cover-card-status:disabled .book-status-option {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 /* Rotate front cover */
 
 .book-cover-card.is-open .book-cover-card-cover {
@@ -263,7 +337,7 @@
   filter: drop-shadow(0 10px 12px rgb(0 0 0 / 32%));
 }
 
-.book-cover-card:focus-visible {
+.book-cover-card-cover:focus-visible {
   outline: 3px solid var(--accent, #b58b63);
   outline-offset: 5px;
 }
